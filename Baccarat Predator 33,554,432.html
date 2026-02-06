@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BACCARAT PREDATOR 33M - TRIAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f172a; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; touch-action: manipulation; }
+        .big-road-cell { width: 14px; height: 14px; border-radius: 50%; margin: 1px; }
+        #lock-screen { display: none; position: fixed; inset: 0; background: #0f172a; z-index: 100; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .win-row { background-color: rgba(21, 128, 61, 0.2); color: #4ade80; }
+        .loss-row { background-color: rgba(30, 41, 59, 0.5); color: #94a3b8; }
+        /* ตกแต่ง Scrollbar ให้ดูทันสมัย */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="p-4 flex flex-col items-center min-h-screen">
+
+    <div id="lock-screen">
+        <h1 class="text-4xl font-bold text-red-500 mb-4">หมดเวลาทดลอง</h1>
+        <p class="text-slate-400 mb-8 px-8">ครบกำหนด 72 ชั่วโมงแล้ว<br><span class="text-white font-bold uppercase mt-2 block text-xl">Baccarat Predator 33M</span></p>
+        <button onclick="location.reload()" class="bg-blue-600 px-8 py-3 rounded-full font-bold">ตรวจสอบสถานะ</button>
+    </div>
+
+    <div class="w-full max-w-sm flex justify-between items-center mb-2">
+        <div>
+            <h1 class="text-xl font-black text-sky-400">BACCARAT</h1>
+            <h2 class="text-[10px] font-bold text-white tracking-[0.3em]">PREDATOR 33M</h2>
+        </div>
+        <div id="timer" class="text-[10px] bg-yellow-500/20 text-yellow-500 px-2 py-1 rounded border border-yellow-500/50 font-mono">TRIAL: --:--:--</div>
+    </div>
+
+    <div class="w-full max-w-sm bg-white rounded-lg p-2 mb-3 shadow-inner">
+        <div id="big-road" class="flex flex-col flex-wrap h-[80px] align-content-start overflow-x-auto"></div>
+    </div>
+
+    <div class="w-full max-w-sm grid grid-cols-3 gap-1 mb-3">
+        <div class="bg-slate-800/50 p-1 rounded border border-slate-700 text-center">
+            <span class="block text-[8px] text-slate-500">PLAYER</span>
+            <span id="p-count" class="text-blue-500 font-bold">0</span>
+        </div>
+        <div class="bg-slate-800/50 p-1 rounded border border-slate-700 text-center">
+            <span class="block text-[8px] text-slate-500">BANKER</span>
+            <span id="b-count" class="text-red-500 font-bold">0</span>
+        </div>
+        <div class="bg-slate-800/50 p-1 rounded border border-slate-700 text-center">
+            <span class="block text-[8px] text-slate-500">TOTAL</span>
+            <span id="total-count" class="text-white font-bold">0</span>
+        </div>
+    </div>
+
+    <div class="w-full max-w-sm flex justify-between gap-1 mb-4">
+        <div id="m1" class="flex-1 py-1 rounded bg-slate-800 text-[9px] font-bold text-center text-slate-600 border border-slate-700">M1</div>
+        <div id="m2" class="flex-1 py-1 rounded bg-slate-800 text-[9px] font-bold text-center text-slate-600 border border-slate-700">M2</div>
+        <div id="m3" class="flex-1 py-1 rounded bg-slate-800 text-[9px] font-bold text-center text-slate-600 border border-slate-700">M3</div>
+        <div id="m4" class="flex-1 py-1 rounded bg-slate-800 text-[9px] font-bold text-center text-slate-600 border border-slate-700">M4</div>
+        <div id="m5" class="flex-1 py-1 rounded bg-slate-800 text-[9px] font-bold text-center text-slate-600 border border-slate-700">M5</div>
+        <div id="m6" class="flex-1 py-1 rounded bg-slate-800 text-[9px] font-bold text-center text-slate-600 border border-slate-700">M6</div>
+    </div>
+
+    <div class="mb-4 text-center">
+        <div id="pred-circle" class="w-24 h-24 rounded-full border-4 border-slate-800 flex items-center justify-center text-3xl font-black text-slate-700">WAIT</div>
+    </div>
+
+    <div class="w-full max-w-sm grid grid-cols-2 gap-2 mb-4">
+        <button onclick="addResult('P')" class="bg-blue-600 py-4 rounded-xl font-bold text-xl shadow-lg active:scale-95 shadow-blue-900/40">PLAYER</button>
+        <button onclick="addResult('B')" class="bg-red-600 py-4 rounded-xl font-bold text-xl shadow-lg active:scale-95 shadow-red-900/40">BANKER</button>
+        <button onclick="undo()" class="bg-slate-700 py-2 rounded font-bold text-xs text-slate-300 italic uppercase">Undo</button>
+        <button onclick="resetData()" class="bg-slate-900 py-2 rounded font-bold text-xs text-red-500 uppercase border border-red-500/20">Reset</button>
+    </div>
+
+    <div class="w-full max-w-sm flex-1 overflow-hidden flex flex-col border border-slate-700 rounded-lg bg-slate-900/50">
+        <div class="grid grid-cols-4 bg-slate-800 text-[9px] font-bold py-2 text-center text-slate-400 border-b border-slate-700 uppercase tracking-widest">
+            <div>Round</div>
+            <div>Actual</div>
+            <div>Pred</div>
+            <div>Result</div>
+        </div>
+        <div id="history-table" class="overflow-y-auto flex-1 text-center text-[11px] font-mono">
+            </div>
+    </div>
+
+    <script>
+        let history = [];
+        let tableData = []; // เก็บข้อมูลสำหรับตารางเปรียบเทียบ
+        let betStep = 1;
+        let currentPred = "";
+        const TRIAL_HOURS = 72;
+
+        function initTrial() {
+            let start = localStorage.getItem('p33m_start_web');
+            if(!start) {
+                start = Date.now();
+                localStorage.setItem('p33m_start_web', start);
+            }
+            const updateTimer = () => {
+                const diff = (TRIAL_HOURS * 3600000) - (Date.now() - start);
+                if(diff <= 0) document.getElementById('lock-screen').style.display = 'flex';
+                else {
+                    let h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+                    document.getElementById('timer').innerText = `TRIAL: ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                    setTimeout(updateTimer, 1000);
+                }
+            };
+            updateTimer();
+        }
+
+        function addResult(res) {
+            let matchStatus = "";
+            if(currentPred !== "") {
+                if(res === currentPred) {
+                    matchStatus = "WIN";
+                    betStep = 1;
+                } else {
+                    matchStatus = "LOSS";
+                    betStep++;
+                    if(betStep > 6) betStep = 1;
+                }
+            }
+            
+            // เก็บข้อมูลลงตารางเปรียบเทียบ
+            tableData.unshift({
+                round: history.length + 1,
+                actual: res,
+                pred: currentPred || "-",
+                match: matchStatus
+            });
+
+            history.push(res);
+            render();
+        }
+
+        function render() {
+            document.getElementById('p-count').innerText = history.filter(x => x==='P').length;
+            document.getElementById('b-count').innerText = history.filter(x => x==='B').length;
+            document.getElementById('total-count').innerText = history.length;
+
+            // Draw Big Road
+            const road = document.getElementById('big-road');
+            road.innerHTML = '';
+            history.forEach(r => {
+                const dot = document.createElement('div');
+                dot.className = `big-road-cell ${r==='P' ? 'bg-blue-600' : 'bg-red-600'}`;
+                road.appendChild(dot);
+            });
+
+            // Update Table (สถิติตัวเปรียบเทียบ)
+            const tableBody = document.getElementById('history-table');
+            tableBody.innerHTML = '';
+            tableData.forEach(item => {
+                const row = document.createElement('div');
+                row.className = `grid grid-cols-4 py-2 border-b border-slate-800/50 ${item.match === 'WIN' ? 'win-row' : (item.match === 'LOSS' ? 'loss-row' : '')}`;
+                row.innerHTML = `<div>${item.round}</div><div class="${item.actual==='P'?'text-blue-500':'text-red-500'} font-bold">${item.actual}</div><div>${item.pred}</div><div class="font-bold">${item.match}</div>`;
+                tableBody.appendChild(row);
+            });
+
+            // Pred Logic
+            const circle = document.getElementById('pred-circle');
+            for(let i=1; i<=6; i++) document.getElementById('m'+i).className = "flex-1 py-1 rounded bg-slate-800 text-[9px] font-bold text-center text-slate-600 border border-slate-700";
+
+            if(history.length >= 25) {
+                currentPred = history.slice(-25)[0] === 'P' ? 'B' : 'P';
+                circle.innerText = currentPred;
+                circle.className = `w-24 h-24 rounded-full border-4 border-white flex items-center justify-center text-4xl font-black ${currentPred==='P' ? 'bg-blue-600 shadow-[0_0_20px_rgba(37,99,235,0.4)]' : 'bg-red-600 shadow-[0_0_20px_rgba(220,38,38,0.4)]'}`;
+                document.getElementById('m'+betStep).className = "flex-1 py-1 rounded bg-yellow-500 text-[9px] font-bold text-center text-black border border-yellow-300";
+            } else {
+                currentPred = "";
+                circle.innerText = "WAIT";
+                circle.className = "w-24 h-24 rounded-full border-4 border-slate-800 flex items-center justify-center text-2xl font-black text-slate-700";
+            }
+        }
+
+        function undo() {
+            if(history.length > 0) {
+                history.pop();
+                tableData.shift();
+                if(betStep > 1) betStep--;
+                render();
+            }
+        }
+
+        function resetData() {
+            if(confirm("BACCARAT PREDATOR 33M: ต้องการล้างข้อมูลใหม่?")) {
+                history = []; tableData = []; betStep = 1; render();
+            }
+        }
+
+        initTrial();
+        render();
+    </script>
+</body>
+</html>
